@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام تقييم مخاطر السرطان</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ======= NAVBAR ======= -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <div class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <span>CancerRisk AI</span>
+      </div>
+      <div class="nav-badge">تجريبي — غير معتمد طبياً</div>
+    </div>
+  </nav>
+
+  <!-- ======= MAIN ======= -->
+  <main class="main">
+
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-label">مشروع بحثي • تعلم آلي</div>
+      <h1 class="hero-title">تقييم مخاطر السرطان<br/>بالذكاء الاصطناعي</h1>
+      <p class="hero-sub">نموذج XGBoost مدرب على 2,000 حالة · دقة 78.5% · 5 أنواع سرطان · 3 مستويات خطر</p>
+      <button class="btn-hero" onclick="scrollToForm()">ابدأ التقييم</button>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">78.5%</span><span class="stat-label">دقة النموذج</span></div>
+        <div class="stat-sep"></div>
+        <div class="stat"><span class="stat-num">16</span><span class="stat-label">متغيراً تنبؤياً</span></div>
+        <div class="stat-sep"></div>
+        <div class="stat"><span class="stat-num">F1=0.77</span><span class="stat-label">macro F1-score</span></div>
+      </div>
+    </section>
+
+    <!-- FORM SECTION -->
+    <section class="form-section" id="form-section">
+      <div class="form-container">
+
+        <!-- Step indicator -->
+        <div class="step-header">
+          <div class="step-info">
+            <span class="step-label" id="step-label">الخطوة 1 من 3</span>
+            <span class="step-title" id="step-title">المعلومات الأساسية</span>
+          </div>
+          <div class="step-dots">
+            <div class="dot active" id="dot1"></div>
+            <div class="dot" id="dot2"></div>
+            <div class="dot" id="dot3"></div>
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width:33%"></div>
+        </div>
+
+        <!-- PAGE 1 -->
+        <div class="form-page" id="pg1">
+          <div class="fields-grid">
+            <div class="field">
+              <label>العمر <span class="field-val" id="ageV">55</span></label>
+              <input type="range" id="age" min="20" max="90" value="55" />
+              <div class="range-ends"><span>20</span><span>90</span></div>
+            </div>
+            <div class="field">
+              <label>الجنس</label>
+              <select id="gender">
+                <option value="0">أنثى</option>
+                <option value="1">ذكر</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>مؤشر كتلة الجسم (BMI) <span class="field-val" id="bmiV">26</span></label>
+              <input type="range" id="bmi" min="15" max="42" value="26" step="0.5"/>
+              <div class="range-ends"><span>15</span><span>42</span></div>
+            </div>
+            <div class="field">
+              <label>تاريخ عائلي للسرطان</label>
+              <select id="family">
+                <option value="0">لا</option>
+                <option value="1">نعم</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>طفرة BRCA</label>
+              <select id="brca">
+                <option value="0">لا / غير معروف</option>
+                <option value="1">نعم</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>إصابة H. Pylori</label>
+              <select id="hpylori">
+                <option value="0">لا</option>
+                <option value="1">نعم</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <span></span>
+            <button class="btn-next" onclick="goTo(2)">التالي <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- PAGE 2 -->
+        <div class="form-page hidden" id="pg2">
+          <div class="fields-grid">
+            <div class="field">
+              <label>التدخين <span class="field-val" id="smokeV">3</span><span class="field-unit">/10</span></label>
+              <input type="range" id="smoke" min="0" max="10" value="3"/>
+              <div class="range-ends"><span>لا يدخن</span><span>مدخن شديد</span></div>
+            </div>
+            <div class="field">
+              <label>الكحول <span class="field-val" id="alcV">2</span><span class="field-unit">/10</span></label>
+              <input type="range" id="alc" min="0" max="10" value="2"/>
+              <div class="range-ends"><span>لا يتناول</span><span>مرتفع جداً</span></div>
+            </div>
+            <div class="field">
+              <label>السمنة <span class="field-val" id="obV">4</span><span class="field-unit">/10</span></label>
+              <input type="range" id="ob" min="0" max="10" value="4"/>
+              <div class="range-ends"><span>طبيعي</span><span>سمنة مفرطة</span></div>
+            </div>
+            <div class="field">
+              <label>اللحوم الحمراء <span class="field-val" id="meatV">5</span><span class="field-unit">/10</span></label>
+              <input type="range" id="meat" min="0" max="10" value="5"/>
+              <div class="range-ends"><span>نادراً</span><span>يومياً</span></div>
+            </div>
+            <div class="field">
+              <label>الأطعمة المعالجة <span class="field-val" id="saltV">4</span><span class="field-unit">/10</span></label>
+              <input type="range" id="salt" min="0" max="10" value="4"/>
+              <div class="range-ends"><span>نادراً</span><span>يومياً</span></div>
+            </div>
+            <div class="field">
+              <label>الخضار والفاكهة <span class="field-val" id="vegV">5</span><span class="field-unit">/10</span></label>
+              <input type="range" id="veg" min="0" max="10" value="5"/>
+              <div class="range-ends"><span>نادراً</span><span>يومياً</span></div>
+            </div>
+            <div class="field">
+              <label>النشاط البدني <span class="field-val" id="actV">4</span><span class="field-unit">/10</span></label>
+              <input type="range" id="act" min="0" max="10" value="4"/>
+              <div class="range-ends"><span>خامل</span><span>نشط جداً</span></div>
+            </div>
+            <div class="field">
+              <label>الكالسيوم <span class="field-val" id="calcV">4</span><span class="field-unit">/10</span></label>
+              <input type="range" id="calc" min="0" max="10" value="4"/>
+              <div class="range-ends"><span>منخفض</span><span>مرتفع</span></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-back" onclick="goTo(1)">← السابق</button>
+            <button class="btn-next" onclick="goTo(3)">التالي <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- PAGE 3 -->
+        <div class="form-page hidden" id="pg3">
+          <div class="fields-grid">
+            <div class="field">
+              <label>التلوث الجوي <span class="field-val" id="airV">4</span><span class="field-unit">/10</span></label>
+              <input type="range" id="air" min="0" max="10" value="4"/>
+              <div class="range-ends"><span>هواء نقي</span><span>تلوث شديد</span></div>
+            </div>
+            <div class="field">
+              <label>المخاطر المهنية <span class="field-val" id="occV">3</span><span class="field-unit">/10</span></label>
+              <input type="range" id="occ" min="0" max="10" value="3"/>
+              <div class="range-ends"><span>بدون مخاطر</span><span>مخاطر عالية</span></div>
+            </div>
+          </div>
+
+          <div class="notice-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            هذا النموذج للأغراض التعليمية والبحثية فقط. لا يُستخدم للتشخيص الطبي.
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-back" onclick="goTo(2)">← السابق</button>
+            <button class="btn-predict" onclick="predict()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              تحليل المخاطر
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RESULTS SECTION -->
+    <section class="results-section hidden" id="results-section">
+      <div class="results-container">
+
+        <div class="results-header">
+          <h2>نتائج التقييم</h2>
+          <button class="btn-reset" onclick="resetForm()">تقييم جديد</button>
+        </div>
+
+        <div class="warning-banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          هذه النتائج للأغراض التعليمية فقط — استشر طبيباً مختصاً دائماً
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+          <div class="summary-card">
+            <p class="card-label">نوع السرطان المحتمل</p>
+            <p class="card-value" id="r-cancer">—</p>
+            <div class="conf-label">ثقة النموذج: <span id="r-ct-conf">—</span></div>
+            <div class="conf-track"><div class="conf-fill" id="r-ct-bar"></div></div>
+          </div>
+          <div class="summary-card">
+            <p class="card-label">مستوى الخطر</p>
+            <p class="card-value risk-val" id="r-risk">—</p>
+            <div class="conf-label">ثقة النموذج: <span id="r-rl-conf">—</span></div>
+            <div class="conf-track"><div class="conf-fill" id="r-rl-bar"></div></div>
+          </div>
+        </div>
+
+        <!-- Feature Importance -->
+        <div class="result-card">
+          <div class="result-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            أهم العوامل المؤثرة
+          </div>
+          <div id="shap-bars"></div>
+        </div>
+
+        <!-- Cancer Type Distribution -->
+        <div class="result-card">
+          <div class="result-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            توزيع احتمالية نوع السرطان
+          </div>
+          <div id="cancer-dist"></div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="result-card" id="rec-card">
+          <div class="result-card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+            التوصيات
+          </div>
+          <div id="recs"></div>
+        </div>
+
+        <div class="results-footer">
+          <button class="btn-reset-lg" onclick="resetForm()">← تقييم جديد</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- MODEL INFO SECTION -->
+    <section class="info-section">
+      <div class="info-inner">
+        <h2 class="info-title">عن النموذج</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-icon">🧠</div>
+            <h3>XGBoost</h3>
+            <p>نموذج التعزيز التدريجي المستخدم لتنبؤ نوع السرطان بدقة 78.5% وF1-macro = 0.77</p>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">📊</div>
+            <h3>Logistic Regression</h3>
+            <p>نموذج الانحدار اللوجستي لتصنيف مستوى الخطر بدقة 82.8% وF1-macro = 0.71</p>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">🔬</div>
+            <h3>البيانات</h3>
+            <p>2,000 حالة · 16 متغيراً تنبؤياً · 5 أنواع سرطان · 3 مستويات خطر · بدون قيم مفقودة</p>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">⚠️</div>
+            <h3>تحذير مهم</h3>
+            <p>هذا مشروع بحثي تعليمي فقط. البيانات اصطناعية. لا يُستخدم للتشخيص الطبي الفعلي.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>مشروع بحثي تعليمي · بيانات اصطناعية · لا يغني عن الاستشارة الطبية</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
